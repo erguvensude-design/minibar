@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniBar</title>
+<style>
+  :root{--bg:#eef0f5;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.8);--fg:#15181f;--mut:#6b7385;--acc:#ff4d2d;--shadow:0 8px 32px rgba(20,24,40,.10)}
+  body.dark{--bg:#0f1116;--glass:rgba(30,33,42,.62);--line:rgba(255,255,255,.09);--fg:#eef0f5;--mut:#8f98ad;--shadow:0 8px 32px rgba(0,0,0,.5)}
+  body.work{--acc:#2f6bff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--fg);min-height:100vh;padding:22px;
+    background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--acc) 28%,transparent),transparent),var(--bg);transition:background .3s}
+  .glass{background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+    border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  h1{font-size:20px;margin:0;letter-spacing:.3px}
+  small{color:var(--mut)}
+  .seg{display:flex;padding:4px;gap:4px;margin-bottom:16px}
+  .seg button{flex:1;border:0;padding:10px;border-radius:14px;background:transparent;color:var(--fg);font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+  .seg button.on{background:var(--acc);color:#fff}
+  .icon-btn{border:0;background:var(--glass);color:var(--fg);width:36px;height:36px;border-radius:12px;cursor:pointer;font-size:16px}
+  .card{padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .card b{display:block;font-size:14px}
+  .card span{font-size:12px;color:var(--mut)}
+  .tag{font-size:11px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);white-space:nowrap}
+  .note{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+  <header>
+    <div><h1>MiniBar</h1><small id="sub">Oyun modu</small></div>
+    <button class="icon-btn" id="theme" title="Koyu / açık mod">☾</button>
+  </header>
+
+  <div class="glass seg">
+    <button id="bGame" class="on">GameBar</button>
+    <button id="bWork">WorkBar</button>
+  </div>
+
+  <div id="list"></div>
+
+  <p class="note">v0.1 iskelet sürüm. Pencere 50 saniye sonra sistem tepsisine geçer; saat yanındaki ok işaretinden geri açabilirsin.</p>
+
+<script>
+  const MODS = {
+    game: [
+      ["Canlı altyazı çevirisi","Oyun altyazısını okuyup Türkçe gösterir"],
+      ["Gölge aydınlatıcı","Karanlık bölgeleri açar"],
+      ["Oyun koçu","Sesli soru-cevap ve canlı koçluk"],
+      ["OBS yayın katmanı","Altyazı ve cevaplar yayında görünür"]
+    ],
+    work: [
+      ["Ekran okuyucu","Ekrandaki metni okur ve çevirir"],
+      ["Çalışma koçu","Her konuda sesli yardım"],
+      ["Özet ve madde listesi","Seçili metni özetler"]
+    ]
+  };
+  const $ = id => document.getElementById(id);
+  function render(mode){
+    document.body.classList.toggle("work", mode==="work");
+    $("bGame").classList.toggle("on", mode==="game");
+    $("bWork").classList.toggle("on", mode==="work");
+    $("sub").textContent = mode==="game" ? "Oyun modu" : "Çalışma modu";
+    $("list").innerHTML = MODS[mode].map(m =>
+      `<div class="glass card"><div><b>${m[0]}</b><span>${m[1]}</span></div><div class="tag">yakında</div></div>`).join("");
+    localStorage.setItem("mode", mode);
+  }
+  $("bGame").onclick = () => render("game");
+  $("bWork").onclick = () => render("work");
+  $("theme").onclick = () => {
+    const d = document.body.classList.toggle("dark");
+    localStorage.setItem("dark", d ? "1" : "0");
+  };
+  if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
+  render(localStorage.getItem("mode") || "game");
+</script>
+</body>
+</html>
