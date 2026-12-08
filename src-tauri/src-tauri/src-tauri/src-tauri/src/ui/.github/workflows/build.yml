@@ -1,0 +1,45 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Simge uret
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $b = New-Object System.Drawing.Bitmap 1024,1024
+          $g = [System.Drawing.Graphics]::FromImage($b)
+          $g.Clear([System.Drawing.Color]::FromArgb(255,255,77,45))
+          $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+          $f = New-Object System.Drawing.Font("Segoe UI",420,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+          $g.DrawString("M",$f,[System.Drawing.Brushes]::White,230,260)
+          $b.Save("$PWD\app-icon.png",[System.Drawing.Imaging.ImageFormat]::Png)
+
+      - run: npm install
+
+      - run: npx tauri icon app-icon.png
+
+      - run: npx tauri build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniBar-Setup
+          path: src-tauri/target/release/bundle/nsis/*.exe
